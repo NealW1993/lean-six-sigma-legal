@@ -1,7 +1,6 @@
 # Lean Six Sigma Toolbox legal and provider setup
 
-Public legal documents and provider setup resources for the Android and iOS
-apps. You do not need collaborator access to read or download this repository.
+Public legal documents and provider setup resources for the Android app. You do not need collaborator access to read or download this repository.
 Visitors cannot push changes to it; a fork or pull request is a separate copy
 or proposed change, not permission to publish here.
 
@@ -37,7 +36,7 @@ Expected public URLs:
 - `https://nealw1993.github.io/lean-six-sigma-legal/terms.html`
 - `https://nealw1993.github.io/lean-six-sigma-legal/privacy.html#account-deletion`
 
-The mobile app uses store-based Pro purchase and restore. Personal Connection cloud backups and Team Workspaces use independent provider authorization. The data-deletion URL provides an email request route for publisher-controlled data, including legacy recovery-account information.
+Pro Unlock is a one-time Google Play purchase. On a replacement Android phone, install the app using the original purchasing Google Play account, then open Settings > Pro Unlock > Restore. RevenueCat verifies the valid purchase and activates Pro without another payment or an app account. See the [purchase restoration guide](https://nealw1993.github.io/lean-six-sigma-legal/#restore-pro). Personal Connection cloud backups and Team Workspaces use independent provider authorization. The data-deletion URL provides an email request route for publisher-controlled data, including legacy recovery-account information.
 
 Use the Privacy Policy URL in Google Play Console. Supply both document URLs
 to Flutter release builds:

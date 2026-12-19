@@ -45,6 +45,12 @@ h1 { font-size: 2.5rem; margin-bottom: 20px; }
 .document-card h2 { font-size: 1.5rem; margin: 24px 0 8px; }
 .document-card p { color: var(--muted); margin-bottom: 24px; }
 .document-link { margin-top: auto; color: var(--primary); font-weight: 600; }
+.restore-guide { margin-bottom: 32px; }
+.restore-guide h2 { margin: 0 0 12px; }
+.restore-guide p { margin: 0 0 12px; }
+.restore-guide ol { margin: 0 0 16px; padding-inline-start: 24px; }
+.restore-guide li + li { margin-top: 8px; }
+.restore-guide p:last-child { margin-bottom: 0; }
 .support-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; border-top: 1px solid var(--border); padding-top: 28px; }
 .support-strip h2 { font-size: 1.2rem; margin: 0; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 6px; background: var(--primary); color: var(--on-primary); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; max-width: 100%; }

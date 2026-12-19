@@ -2,6 +2,13 @@
 
 This page is not a store release announcement or a security certification.
 
+## Android release
+
+Pro Unlock is a one-time Google Play purchase. Customers changing Android
+phones can [restore their purchase](index.html#restore-pro) with the original
+Google Play account through Settings > Pro Unlock > Restore. RevenueCat handles
+verification and restoration.
+
 ## Team permissions
 
 Current reference-provider source implements team record protocol 2. Each
@@ -59,8 +66,8 @@ topic and avoids treating JSON property order as an access-grant change.
 These results do not certify a hosted deployment or authorize store release.
 At that checkpoint, Firebase adversarial deployment/emulator testing, reviewed
 legacy migration, signed-client upgrade/revocation tests and production store
-configuration remained release gates. Android debug ARM64 16 KB alignment checks passed, but the final
-signed AAB, Windows MSIX/WACK and native iOS archive still need validation.
+configuration remained release gates. Android debug ARM64 16 KB alignment checks passed.
+The final signed Android AAB still needs hardware and store validation.
 
 Documentation now distinguishes credential encryption from work-data
 encryption (the app does not add end-to-end encryption to work records), notes
@@ -68,7 +75,7 @@ signed attachment URL expiry, and clarifies that uninstalling does not erase
 remote copies. The setup guide identifies the correct Supabase work-data
 project, private bucket setting, and Firebase Blaze billing prerequisite.
 
-## Subsequent verification and account features
+## Subsequent historical verification
 
 The October 22 app audit records 31 isolated PostgreSQL cases, 14 Firebase
 Auth/Firestore emulator cases, and 28 shared permission tests passing. Supabase
@@ -76,25 +83,12 @@ reviewed legacy import is now documented above. Hosted deployment verification,
 signed-client cross-provider upgrade/revocation, and Firebase/MySQL legacy
 recovery remain outstanding; earlier local results are not hosted certification.
 
-Account-enabled source adds recoverable email/password and email-code Pro
-accounts, optional mobile biometric sign-in, and Microsoft Store purchasing.
-These features remain gated by build and server configuration until the
-publisher finishes deployment and real-device/store testing. Publishing this
-page does not enable them in existing installations.
-
-Signing into the same Pro account links verified purchase access, not work
-records or database credentials. Work-data sync still requires a separately
-authorized Personal Connection, Connect device pairing, Team Workspace, or
-user-initiated import/export. Existing sync connections operate independently
-of Pro sign-in and sign-out. The publisher account service processes account
-and licensing metadata, not notes, charts, calculations, or attachment bytes.
-
-The account backend has local tests for separate device/account identities,
-ownership binding, token validation, fresh deletion verification, database
-permissions, and Store verification failures. Production SMTP, Auth rate limits,
-real purchase/refund/recovery, biometric hardware, signed-package upgrades and
-native iOS validation still need verification. There is no claim of zero
-vulnerabilities or unconditional store readiness.
+Earlier development included account and Windows purchasing workflows. Those
+historical backend tests covered device/account identities, ownership binding,
+token validation, deletion verification, and database permissions. The current
+public release targets Android and verifies Pro Unlock through Google Play and
+RevenueCat. Real-device purchase, refund, and restoration testing remains a
+production release gate.
 
 The November 5 local Flutter run passed **3,240 tests**, with **39 skipped**
 under their existing opt-in conditions, and analysis reported no issues.
