@@ -65,7 +65,7 @@
           <h2><span>02</span> Information stored on your device</h2>
           <p>The App may store the following in app-private local storage:</p>
           <ul>
-            <li>Projects, workspaces, notes, meetings, comments, AI outputs, charts, calculations, analyses, data sets, examples, and preferences.</li>
+            <li>Projects, workspaces, notes, meetings, comments, AI conversations, action plans, charts, calculations, analyses, data sets, examples, and preferences.</li>
             <li>Documents, images, audio recordings, exports, and other files that you import, capture, record, or create.</li>
             <li>A display name, selected industry, belt level, interface preferences, and local sync status.</li>
             <li>A small, redacted diagnostic history when the App encounters an error.</li>
@@ -77,6 +77,14 @@
             are excluded from JSON exports and work-data backups. Files saved to
             an external backup folder or another location you select remain
             outside app-private storage and are controlled by you.
+          </p>
+          <p>
+            AI conversation history and locked AI input drafts are protected on
+            the device with AES-256-GCM authenticated encryption. The encryption
+            key is generated on the device and held in Android secure storage.
+            Conversation history can be restored from a saved backup if the
+            device and its encryption key are lost. Other work records rely on
+            app-private storage and Android's device protections.
           </p>
         </section>
 
@@ -94,7 +102,10 @@
             organization provides. This can include
             projects, workspaces, notes, meetings, comments, charts,
             calculations, analyses, data sets, activity notifications,
-            permissions, file-transfer records, and related metadata. Private
+            permissions, file-transfer records, and related metadata. Personal
+            cloud backups also include eligible AI conversations, earlier turns,
+            action plans and their progress, and conversation deletion markers.
+            Team-linked chats stay outside personal cloud backups. Private
             attachment or media bytes may also be uploaded when you enable
             private file backup or sharing with authorized workspace members.
           </p>
@@ -142,6 +153,19 @@
             upload media bytes and verification metadata to configured provider storage.
           </p>
           <p>
+            In Settings &gt; Legal &amp; privacy &gt; Cloud privacy, you can
+            mark individual saved projects, charts, calculations, notes, meetings,
+            data sets, analyses, board items, attachments, AI conversations and
+            other work as device-only, or default new work to device-only.
+            Device-only work and records belonging to a device-only project
+            are excluded from the App's cloud synchronization. They are also
+            excluded from automatically assembled AI project context. Changing
+            this setting cannot erase previously uploaded copies or copies held
+            by team members. User-initiated JSON and ZIP backups and selected
+            local backup folders may still contain device-only work and must
+            be protected by you.
+          </p>
+          <p>
             Synced edits and deletion markers may propagate to the configured database.
             Team records use revision checks and preserve competing edits under Sync conflicts.
             Revoking a team member cannot recall downloaded copies, exports or backups, and
@@ -166,13 +190,37 @@
           </p>
           <p>
             AI is off unless you configure and enable it. When you request an AI
-            output, the App sends your prompt and any project context you select
+            output, the App sends your prompt, relevant earlier conversation
+            turns, and any project context you select
             directly to the provider you configured, such as OpenAI, Google
             Gemini, Anthropic Claude, xAI, or a custom compatible endpoint. The
             provider processes that information under its own privacy policy
             and terms. Do not submit confidential, regulated, or personal data
             unless you are authorized to do so and accept the provider's data
             practices.
+          </p>
+          <p>
+            The App screens text for some explicit confidentiality markings and
+            recognizable credentials before sending requests or saving flagged
+            AI responses. This screening cannot reliably identify all NDA
+            material, proprietary drawings, customer specifications, manufacturing
+            process limits, trade secrets, personal data, or confidential images
+            and recordings. Remove or anonymize restricted information before
+            submitting it and use offline tools for work that cannot leave your
+            device. Device-only cloud settings do not prevent a deliberate AI
+            submission. Obtain your organization's permission before using an
+            external AI provider for sensitive work.
+          </p>
+          <p>
+            OpenAI and xAI Responses API requests use the provider's
+            storage-disabled option for supported requests. Providers may still
+            retain information for abuse monitoring, security, legal obligations
+            or other purposes under their own terms. Review the selected
+            service's data controls and retention terms before use.
+            <a href="https://developers.openai.com/api/docs/guides/your-data">OpenAI data controls</a>,
+            <a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention">Anthropic API retention</a>,
+            <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a>,
+            <a href="https://docs.grok.com/developers/model-capabilities/text/generate-text">xAI Responses API</a>.
           </p>
           <p>
             Image extraction sends the image or document page you select,
@@ -189,7 +237,8 @@
             or background the App, subject to device limits. The request stays
             between your device and your selected provider; it does not pass
             through a new publisher-hosted job server. Completed responses are
-            saved to Recent outputs. Completion notifications use generic text,
+            saved in conversation history so you can resume a discussion, track
+            an action plan, or delete the conversation. Completion notifications use generic text,
             not your prompt or response, and follow your notification settings.
             Android uses a temporary foreground-service notification and wake
             lock during the request. Fully exiting or force-stopping may
@@ -322,15 +371,30 @@
           <h2><span>11</span> Security</h2>
           <p>
             The App uses platform-protected credential storage, HTTPS for its
-            built-in provider endpoints,
-            authenticated requests, and provider-side membership checks.
-            Supabase connections use RLS; Firebase and gateway connections keep
-            administrator credentials server-side and use verified device
-            identities when correctly deployed. Use HTTPS for custom endpoints;
-            do not send sensitive information over an unencrypted connection.
-            Work records and exported backups are not end-to-end encrypted by
-            the App; authorized database administrators and configured services
-            may access the data they handle. Workspace invitations use one-time
+            built-in cloud endpoints, authenticated requests and provider-side
+            membership checks. Supabase connections use RLS; Firebase and
+            gateway connections keep administrator credentials server-side and
+            use verified device identities when correctly deployed. Remote AI
+            endpoints require HTTPS. Cloud JSON work records, including synced
+            conversations, are readable by authorized database administrators
+            and configured services. Cloud work data is not end-to-end encrypted
+            by the App. Use a correctly secured provider and review its storage
+            encryption, retention, access controls and backups.
+          </p>
+          <p>
+            Local AI conversation history and locked drafts use authenticated
+            encryption with a device-held key. Other app-private work data
+            benefits from Android's storage isolation and device security. Keep
+            Android updated and use a strong screen lock. JSON and ZIP exports,
+            including files in a chosen local backup folder, contain readable work
+            data. A folder synchronized by another app may upload those files,
+            including device-only records. Choose protected storage for exports
+            and avoid shared or automatically synchronized folders for restricted
+            material. See <a href="https://developer.android.com/training/data-storage/app-specific">Android app-specific storage</a>
+            and <a href="https://developer.android.com/privacy-and-security/risks/sensitive-data-external-storage">external storage risks</a>.
+          </p>
+          <p>
+            Workspace invitations use one-time
             capabilities, expiration, and passphrase protection where provided.
             No method of storage or transmission is completely secure. You are
             responsible for protecting provider credentials, invitation
