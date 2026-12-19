@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Database provider setup for the Lean Six Sigma Toolbox mobile and Windows apps.">
+    <meta name="description" content="Database provider setup for the Lean Six Sigma Toolbox mobile apps.">
     <meta name="theme-color" content="#f5f7f7" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#121619" media="(prefers-color-scheme: dark)">
     <title>Database Provider Setup | Lean Six Sigma Toolbox</title>
@@ -74,11 +74,7 @@
             restricted records.
           </p>
           <p>
-            Use the App's coordinated paired-device revocation. Direct database-only
-            personal-vault removal does not cancel all team memberships or
-            outstanding invitations; review each separately. A passing connection
-            test does not prove item permissions; check them with the list below.
-          </p>
+            Review legacy personal-vault memberships and team invitations with the database administrator.</p>
         </section>
         <section id="architecture">
           <h2><span>01</span> What goes in the app</h2>
@@ -91,10 +87,7 @@
             Never enter server administrator secrets in client connection fields.
           </p>
           <p>
-            The publisher Supabase project used to verify optional Windows Pro
-            linking is separate. It does not store projects, notes, tools,
-            charts, team-workspace content, or attachment bytes.
-          </p>
+            Use a separate user-controlled database for work data. Publisher purchase records are private.</p>
         </section>
 
         <section id="supabase">
@@ -106,7 +99,7 @@
             <li>Open Storage &gt; Files &gt; Buckets. Use the exact bucket name specified by the app's script. In the bucket's settings, keep <strong>Public bucket off</strong>. The name "Private Bucket" alone does not make a bucket private. The script supplies access policies; do not replace them with an allow-everyone policy or create a second bucket with an arbitrary name.</li>
             <li>Copy the Project URL and append the table path shown in the app.</li>
             <li>Copy an <code>sb_publishable_</code> key or legacy anon key. Never use <code>sb_secret_</code> or <code>service_role</code>.</li>
-            <li>Save and run Test connection before turning on synchronization or creating an encrypted pairing key.</li>
+            <li>Save and run Test connection before turning on synchronization.</li>
           </ol>
           <p>
             An optional <code>sbp_</code> Personal Access Token can automate
@@ -133,8 +126,7 @@
             <li>In the app choose Firebase, paste the deployed <code>sixSigmaApi</code> URL and the Web API key from Project settings &gt; General.</li>
           </ol>
           <p>
-            Test the connection and first-owner setup before pairing another
-            device. The Web API key identifies the Firebase project; it is not
+            Test the connection and first-owner setup before enabling personal backup. The Web API key identifies the Firebase project; it is not
             a database administrator credential. Never use a service-account
             JSON file or private key in the app.
           </p>
@@ -153,7 +145,7 @@
         <section id="mysql">
           <h2><span>04</span> MySQL</h2>
           <p>
-            The mobile or Windows app never connects to port 3306. Deploy the
+            The mobile app never connects to port 3306. Deploy the
             <a href="https://github.com/NealW1993/lean-six-sigma-legal/tree/main/provider_servers/mysql" target="_blank" rel="noopener noreferrer">Deno/MySQL server kit</a>
             and put its port 8080 behind an HTTPS reverse proxy.
           </p>

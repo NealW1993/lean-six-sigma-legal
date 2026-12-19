@@ -1,6 +1,6 @@
 # Lean Six Sigma Toolbox legal and provider setup
 
-Public legal documents and provider setup resources for the mobile and Windows
+Public legal documents and provider setup resources for the Android and iOS
 apps. You do not need collaborator access to read or download this repository.
 Visitors cannot push changes to it; a fork or pull request is a separate copy
 or proposed change, not permission to publish here.
@@ -37,12 +37,7 @@ Expected public URLs:
 - `https://nealw1993.github.io/lean-six-sigma-legal/terms.html`
 - `https://nealw1993.github.io/lean-six-sigma-legal/privacy.html#account-deletion`
 
-Pro account sign-in does not sync work records. Work-data connections and
-permissions remain separate. Account-enabled feature disclosures are conditional
-on the installed build and publisher configuration; see the release status.
-Use the account-deletion URL for the external Play Console deletion resource.
-The published email request route is handled by the publisher, not an automatic
-web deletion service.
+The mobile app uses store-based Pro purchase and restore. Personal Connection cloud backups and Team Workspaces use independent provider authorization. The data-deletion URL provides an email request route for publisher-controlled data, including legacy recovery-account information.
 
 Use the Privacy Policy URL in Google Play Console. Supply both document URLs
 to Flutter release builds:

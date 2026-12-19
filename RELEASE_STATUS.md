@@ -1,4 +1,4 @@
-# Release status: November 5, 2026
+# Release status: December 19, 2026
 
 This page is not a store release announcement or a security certification.
 
@@ -25,9 +25,7 @@ unrelated member identities using the [provider setup](provider-setup.html)
 checklist. Permissions cannot recall copies a member has already downloaded,
 exported or backed up.
 
-Use the app's coordinated paired-device revocation, which withdraws associated
-team invitations/memberships before personal-vault removal. Direct database-only
-administration bypasses that workflow and requires separate grant review.
+The mobile app retains private cloud backups and Team Workspaces. Database administrators should review historical personal-vault memberships and invitations from earlier releases.
 
 ## Changes since September 23
 
@@ -42,17 +40,11 @@ administration bypasses that workflow and requires separate grant review.
 
 ## Documentation and previews
 
-- [Privacy policy](privacy.html) and [terms](terms.html): updated November 5,
-  including conditional disclosures for account-enabled releases.
-- [Account-deletion requests](privacy.html#account-deletion): in-app deletion
-  where available and an external email request route without reinstalling.
-- [Provider setup](provider-setup.html): current providers and team permissions.
-- [Current UI preview](release-preview/2026-10-21/index.html): October 21
-  current-widget captures of Windows and Android layouts in light/dark, plus
-  duo marketing compositions. Fictional data only. Verify parity with the
-  signed release before using images in a store listing.
-- [Historical September preview](release-preview/2026-09-23/README.md): retained
-  as a dated record, not the current UI.
+- [Privacy policy](privacy.html) and [terms](terms.html) reflect the mobile-only release, without personal device pairing or publisher account sign-in.
+- [Data-deletion requests](privacy.html#account-deletion) are handled by email.
+- [Provider setup](provider-setup.html) covers current backup and team providers.
+- [Historical October 21 UI preview](release-preview/2026-10-21/index.html) is a dated record of the previous release.
+- [Historical September preview](release-preview/2026-09-23/README.md) is a dated record.
 
 ## October 21 verification
 

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Privacy Policy for the Lean Six Sigma Toolbox mobile and Windows apps.">
+    <meta name="description" content="Privacy Policy for the Lean Six Sigma Toolbox mobile apps.">
     <meta name="theme-color" content="#f5f7f7" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#121619" media="(prefers-color-scheme: dark)">
     <title>Privacy Policy | Lean Six Sigma Toolbox</title>
@@ -27,18 +27,18 @@
       <aside class="legal-summary" aria-label="Document summary">
         <p class="eyebrow">LEGAL DOCUMENT</p>
         <h1>Privacy Policy</h1>
-        <p class="effective">Updated November 5, 2026</p>
+        <p class="effective">Updated December 19, 2026</p>
         <p>
-          This policy explains how the Lean Six Sigma Toolbox mobile and Windows apps store,
+          This policy explains how the Lean Six Sigma Toolbox mobile apps store,
           transmit, share, protect, and delete information.
         </p>
         <a class="button" href="mailto:leansixsigmasupport@gmail.com?subject=Six%20Sigma%20Privacy%20Request">Privacy request</a>
         <nav class="section-nav" aria-label="Privacy sections">
-          <a href="#account-work-data">Pro accounts and work data</a>
-          <a href="#cloud">Cloud and devices</a>
+          <a href="#purchases">Mobile purchases</a>
+          <a href="#cloud">Cloud backups and teams</a>
           <a href="#ai">AI and recordings</a>
           <a href="#retention">Delete or export data</a>
-          <a href="#account-deletion">Delete your account</a>
+          <a href="#account-deletion">Request data deletion</a>
           <a href="#security">Security</a>
         </nav>
       </aside>
@@ -47,7 +47,7 @@
         <section id="scope">
           <h2><span>01</span> Scope and contact</h2>
           <p>
-            This Privacy Policy applies to supported mobile and Windows desktop
+            This Privacy Policy applies to supported Android and iOS mobile
             versions of the Lean Six Sigma Toolbox app (the "App"). The publisher identified
             in the App's store listing or distribution page is responsible for
             the App. Questions, privacy requests, or support requests may be sent to
@@ -55,14 +55,9 @@
           </p>
           <p>
             Lean Six Sigma Toolbox is primarily an offline productivity and analysis tool.
-            Local free use does not require a publisher account. Account-enabled
-            releases offer email/password and email-code sign-in to recover and share your Pro
-            purchases; independent Windows purchases require that account.
-            The App may create pseudonymous authentication identities
-            to secure optional database connections, verify Pro Unlock, and link
-            authorized devices. Optional cloud, AI, team-workspace,
-            cross-device, and purchase features transmit information as
-            described below.
+            The App uses local storage and requires no app account. Optional cloud
+            backups and Team Workspaces use automatically generated provider identities.
+            Optional AI and mobile purchase features transmit information as described below.
           </p>
         </section>
 
@@ -77,10 +72,8 @@
           </ul>
           <p>
             API keys, database credentials, workspace passphrase verifiers,
-            pairing credentials, and provider authentication refresh tokens are
-            stored separately using Android secure storage, Apple Keychain, or
-            encrypted Windows storage with its encryption key protected by
-            Windows Credential Manager, as applicable. Secret credential values
+            and provider authentication refresh tokens are
+            stored separately using Android secure storage or Apple Keychain. Secret credential values
             are excluded from JSON exports and work-data backups. Files saved to
             an external backup folder or another location you select remain
             outside app-private storage and are controlled by you.
@@ -89,17 +82,10 @@
 
         <section id="cloud">
           <h2><span>03</span> Optional cloud and team-workspace connections</h2>
-          <p id="account-work-data">
-            <strong>Pro sign-in is not work-data synchronization.</strong>
-            Signing into the same Pro account on Windows and mobile does not
-            upload, download, merge, or transfer your projects, notes, meetings,
-            charts, calculations, data sets, files, or workspace credentials.
-            Work-data transfer requires a separately authorized Personal
-            Connection, Connect device pairing, Team Workspace connection, or
-            an import/export you initiate. Existing authorized connections may
-            continue syncing according to their settings, independently of Pro
-            account sign-in or sign-out. The publisher receives account and
-            licensing information described below, not your work records.
+          <p>
+            Personal Connection backs up your personal work to a database you control.
+            Team Workspaces share records and project-board content with authorized members.
+            Cloud connections use their own provider credentials and permissions.
           </p>
           <p>
             When you configure a Personal or Team Workspace, the App sends
@@ -110,7 +96,7 @@
             calculations, analyses, data sets, activity notifications,
             permissions, file-transfer records, and related metadata. Private
             attachment or media bytes may also be uploaded when you enable
-            transfer between authorized devices.
+            private file backup or sharing with authorized workspace members.
           </p>
           <p>
             Supabase, Firebase, MySQL gateways, and custom providers may assign
@@ -147,90 +133,24 @@
           </p>
         </section>
 
-        <section id="paired-devices">
-          <h2><span>04</span> Paired devices and cross-device synchronization</h2>
+        <section id="cloud-files">
+          <h2><span>04</span> Cloud backups and private files</h2>
           <p>
-            A Pro mobile installation may create a time-limited, one-time
-            invitation for an authorized Windows device. The invitation is
-            encrypted with a passphrase you choose and may contain the selected
-            provider endpoint, public client key, personal-vault identifier,
-            one-time pairing capabilities, and an owner label. The App displays
-            the invitation as a QR code or encrypted text only when you request
-            it. Anyone who receives both the invitation and passphrase may try
-            to redeem it before it expires, so send them separately and only to
-            a device you control.
+            Personal Connection synchronizes your personal records with your configured
+            database. Team Workspaces synchronize records and files within their own membership
+            and access rules. Device-local file paths stay local. Private file transfer may
+            upload media bytes and verification metadata to configured provider storage.
           </p>
           <p>
-            A paired device receives its own provider authentication identity;
-            the mobile device's refresh token, store credential, and database
-            secret are not copied to Windows. The user-controlled Personal
-            Connection may store the paired device's name, role, membership,
-            last activity, invitation-token hash, and revocation status. After
-            pairing, authorized records can synchronize through that database
-            without a direct phone-to-PC connection.
+            Synced edits and deletion markers may propagate to the configured database.
+            Team records use revision checks and preserve competing edits under Sync conflicts.
+            Revoking a team member cannot recall downloaded copies, exports or backups, and
+            previously issued short-lived file URLs may remain usable until expiry.
           </p>
           <p>
-            Device-local file paths do not synchronize. When private file
-            transfer is enabled, the App may upload file bytes and metadata
-            needed to identify, verify, and download the file through private
-            storage in the configured provider. Until downloaded, the
-            other device may show a placeholder. In-App activity records may
-            synchronize, but operating-system notification history and read
-            state remain device-specific.
-          </p>
-          <p>
-            Synchronization may combine records created on different devices.
-            For competing edits to the same record, the App generally keeps the
-            newest recognized edit; deletions may be represented by a deletion
-            marker that propagates later. In a team workspace, the team database
-            keeps the competing edit that reaches it first; the other remains
-            on the device that made it, under Sync conflicts, until it is
-            restored or discarded. Revoking a paired device stops future
-            authorized access after verification, but it cannot erase copies,
-            exports, backups, or media already stored on that device. Previously
-            issued signed file URLs can remain usable until their short expiry.
-          </p>
-          <p>
-            Personal-vault membership and team-workspace membership are separate.
-            The App's paired-device revocation coordinates outstanding invitations
-            and associated team memberships before personal-vault removal. Revoking
-            only in a database console bypasses that workflow; administrators must
-            then review and revoke each relevant grant and unexpired invitation.
-          </p>
-          <p>
-            The publisher-operated entitlement service stores only the
-            information needed to verify and link Pro access. This
-            may include a random authentication identifier used as a RevenueCat
-            App User ID, entitlement and product status, store and environment,
-            verification times, linked owner and device identifiers, a device
-            label and platform, link or revocation times, and one-time invitation
-            hashes and expirations. Hosting providers may also process IP
-            addresses and request logs as part of operating and securing the
-            service. If you create a Pro account, Supabase Auth and the configured
-            email delivery provider also process your email address and sign-in
-            requests. The publisher associates your devices with that account,
-            without changing work-database or team permissions. Microsoft purchase
-            verification uses Store product and transaction identifiers and a
-            protected Store collections credential held on the server.
-            Account passwords are sent to Supabase Auth over HTTPS, not saved by
-            the App. Optional mobile biometric account sign-in retains only an
-            account refresh credential in separate, device-bound protected
-            storage. The App does not receive fingerprint or face templates.
-            Disabling biometric sign-in or deleting the account removes that
-            saved credential on the device. This is not an app-wide lock; the
-            anonymous device session remains separate for licensing and sync.
-            Devices periodically contact this service to verify Pro
-            access and may temporarily use a recent cached verification while
-            offline.
-          </p>
-          <p>
-            When the publisher uses Gmail SMTP, Google processes recipient
-            addresses, account/security email content (including verification
-            codes), and mail-delivery metadata. These emails do not contain your
-            account password or work records. Messages you voluntarily send to
-            the support Gmail address, including attachments you choose to send,
-            are also processed by Google. See
-            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's privacy policy</a>.
+            If you used personal device connections in an earlier app version, review historical
+            memberships and invitations with the administrator of your own database. The
+            publisher cannot revoke access or delete records in an independent database.
           </p>
         </section>
 
@@ -294,18 +214,19 @@
             and diagnostic information under their own policies.
           </p>
           <p>
-            In Windows builds with Store purchasing enabled, Microsoft processes
-            Pro payments. The publisher verifies ownership with Microsoft and
-            can share Pro across devices belonging to the same recovery account.
-            The original store retains the transaction and handles billing and
-            refund eligibility. The App does not receive full payment-card details.
+            To restore a previous purchase, use Restore in Settings &gt; Pro Unlock with the
+            Google Play or App Store account that made the purchase. The publisher's private
+            purchase-status mirror may retain the pseudonymous RevenueCat customer ID, product,
+            entitlement status, store, environment, verification time and webhook event metadata.
+            Hosting providers may process IP addresses and request logs. For support, messages
+            voluntarily sent to the support Gmail address are processed by Google.
           </p>
         </section>
 
         <section id="permissions">
           <h2><span>07</span> Device permissions and hardware</h2>
           <ul>
-            <li><strong>Camera or webcam:</strong> used only for user-initiated data capture, document capture, invite scanning, or credential scanning.</li>
+            <li><strong>Camera:</strong> used only for user-initiated data capture, document capture, invite scanning, or credential scanning.</li>
             <li><strong>Microphone:</strong> used only for user-initiated audio notes and meeting recordings when compatible hardware is available.</li>
             <li><strong>Notifications:</strong> used for reminders, sync status, team-workspace activity, and AI completion. Android also shows required foreground-service progress notifications while generating an AI tab response.</li>
             <li><strong>Files and media:</strong> used for documents, attachments, exports, downloads, and backup locations you select.</li>
@@ -324,10 +245,8 @@
           <p>The App shares or transmits information only as needed for:</p>
           <ul>
             <li>Services that you configure, including your selected database and AI provider.</li>
-            <li>Google Play, Apple's App Store, Microsoft Store where enabled, RevenueCat, and the publisher entitlement service for purchase and device entitlement management.</li>
-            <li>Supabase Auth and the configured email delivery provider for optional Pro account sign-in, verification, recovery, and deletion requests.</li>
+            <li>Google Play, Apple's App Store, RevenueCat and the private publisher purchase-status service for entitlement verification.</li>
             <li>Workspace members with whom you intentionally share content.</li>
-            <li>Paired devices that you authorize to access a Personal Connection or private file transfer.</li>
             <li>Exports, email drafts, print jobs, or operating-system share actions that you initiate.</li>
             <li>Compliance with applicable law or protection of rights and safety when legally required.</li>
           </ul>
@@ -345,7 +264,7 @@
             personal work and associated local attachments, and offers removal
             of imported source documents. It keeps settings, saved connections,
             and protected credentials, and does not clear active Team Workspace
-            data. Personal deletions can propagate to connected devices.
+            data. Personal deletions can propagate to your configured cloud backup.
             Diagnostics have a separate clear control in Legal &amp; privacy.
             Uninstalling may remove app-private work data, but operating-system
             backups or platform credential stores can retain information,
@@ -355,49 +274,33 @@
             database copies.
           </p>
           <p>
-            Synced edits and deletions may propagate to other authorized
-            devices, but propagation requires a working connection. Deleting a
+            Synced edits and deletions may propagate to your cloud backup and authorized team members, but propagation requires a working connection. Deleting a
             team-workspace project also deletes, for every member, the items that
             belong only to that project; the App asks for confirmation first,
             and an item can be kept by moving it to another project. Cloud copies
             are controlled by the owner of the database you connected. Removing
-            a connection or revoking a member or paired device does not
+            a connection or revoking a team member does not
             automatically delete copies already downloaded, exported, or backed
             up. Requests concerning data in a third-party or
             organization-owned database should be directed to that database owner.
           </p>
           <p>
-            Publisher entitlement and paired-license records are retained as
+            Publisher purchase-status records are retained as
             needed to verify purchases, prevent abuse, provide support, honor
             revocation, and satisfy legal or accounting requirements. Purchase
             records remain subject to store and RevenueCat retention rules. You
-            may request deletion of publisher-controlled pseudonymous device or
-            entitlement-link data by contacting the email above, subject to
+            may request deletion of publisher-controlled pseudonymous purchase-status data by contacting the email above, subject to
             records the publisher must retain. Such a request does not delete
             work data held in a database controlled by you or your organization.
           </p>
           <p id="account-deletion">
-            <strong>Delete your Lean Six Sigma Toolbox Pro account.</strong>
-            Account-enabled builds offer Delete account in Settings &gt; Pro
-            Unlock, with fresh email-code verification. This removes the email
-            recovery account and shared account access, not original store
-            transactions, local work, or independently hosted database records.
-            Minimal pseudonymous ownership bindings and deletion records remain
-            to prevent duplicate claims or unauthorized transfers. Previously
-            issued signed offline access can remain valid until expiry.
-          </p>
-          <p>
-            You can also request deletion without reinstalling the App: email
-            <a href="mailto:leansixsigmasupport@gmail.com?subject=Lean%20Six%20Sigma%20Toolbox%20account%20deletion">leansixsigmasupport@gmail.com</a>
-            with the subject <strong>Lean Six Sigma Toolbox account deletion</strong>.
-            Send the request from the email address associated with your Pro
-            account, and state whether you are requesting account deletion or
-            deletion of other publisher-held records. Ownership verification
-            may be required before deletion. Do not send your password, email
-            verification codes, database keys, or private work files. You will
-            be informed of completion or any records that must be retained for
-            the purposes described above. For independently hosted work data,
-            contact that database's administrator separately.
+            <strong>Request deletion of publisher-controlled data.</strong> Email
+            <a href="mailto:leansixsigmasupport@gmail.com?subject=Lean%20Six%20Sigma%20Toolbox%20data%20deletion">leansixsigmasupport@gmail.com</a>
+            with the subject Lean Six Sigma Toolbox data deletion. Requests may include
+            legacy recovery-account information from earlier releases. State which records
+            you want deleted. Ownership verification may be required. Never send passwords,
+            verification codes, database keys, or private work files. You will be informed of
+            completion or any records retained for applicable legal or accounting obligations.
           </p>
         </section>
 
@@ -424,7 +327,7 @@
             do not send sensitive information over an unencrypted connection.
             Work records and exported backups are not end-to-end encrypted by
             the App; authorized database administrators and configured services
-            may access the data they handle. Pairing and workspace invitations use one-time
+            may access the data they handle. Workspace invitations use one-time
             capabilities, expiration, and passphrase protection where provided.
             No method of storage or transmission is completely secure. You are
             responsible for protecting provider credentials, invitation
@@ -451,7 +354,7 @@
             most work data remains local or is sent to services you configure,
             use the App's deletion controls and contact the relevant service or
             database owner first. For publisher-controlled entitlement or
-            paired-license records, you may contact the publisher at
+            purchase-status records, you may contact the publisher at
             <a href="mailto:leansixsigmasupport@gmail.com">leansixsigmasupport@gmail.com</a>.
           </p>
         </section>
