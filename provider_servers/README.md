@@ -26,11 +26,7 @@ Test with two unrelated member identities before trusting a deployment with
 restricted records. Permissions cannot recall copies a member has already
 downloaded, exported or backed up.
 
-Personal-vault access, team membership and outstanding team invitations are
-separate grants. Use the app's coordinated paired-device revocation. Direct
-database-only personal-vault removal does not cancel all team access; review
-and revoke the relevant memberships and invitations separately when administering
-providers manually.
+Personal cloud backup and team membership remain separate provider grants. The current mobile app has no personal device pairing. Administrators of older deployments should review historical memberships and outstanding invitations and revoke any access they no longer intend to authorize.
 
 ## Choose a provider
 
@@ -49,18 +45,13 @@ inside the selected kit directory. Example configuration files contain only
 placeholders. Generate your own values; never publish populated `.env`,
 `.firebaserc`, service-account files, signing keys, or database dumps.
 
-## Before pairing
+## Before enabling cloud connections
 
 1. Deploy the complete schema, authorization layer and private file storage.
-2. Configure the app endpoint and public client key; complete owner setup with
-   the separate setup token when required. Test the connection.
-3. Pair two test devices and verify an edit in both directions.
-4. Test non-member denial, role restrictions, one-time invite redemption,
-   refresh-token rotation, and revoked-device access. As a member, confirm you
-   cannot open, change or delete a team item you were not granted, and that
-   removing a member stops their next sync.
-5. Test an upgrade and restore independently of production. Revocation cannot
-   retrieve files already downloaded or instantly cancel every signed URL.
+2. Configure and test the endpoint and public client key in Personal Connection or Team Workspaces. Use the separate setup token when required.
+3. Test personal backup and a verified restore of cloud files.
+4. Test team member denial, role restrictions, invitation redemption, refresh-token rotation and member revocation with two unrelated team identities.
+5. Test upgrades and backups in staging. Revocation cannot retrieve files already downloaded or instantly cancel every signed URL.
 
 The app source, publisher entitlement backend, production secrets, and user
 data are not included in this public kit. Dependency licenses remain those of

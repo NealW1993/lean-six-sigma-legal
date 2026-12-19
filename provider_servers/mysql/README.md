@@ -54,10 +54,6 @@ A workspace that already holds team snapshots then answers
 reviewed migration procedure is not published yet; do not set
 `record_protocol` by hand or delete snapshots to get past the check.
 
-## Pairing checklist
+## Cloud connection checklist
 
-In Settings > Connections, save and test the Personal Connection before
-creating an encrypted invitation. Verify a two-device sync, owner-only member
-management, denial for an unrelated identity, and revoked-device denial.
-Keep the setup token separate from the public client key and invitation
-passphrase. Record the deployed kit version with each backup.
+Save and test Personal Connection for cloud backups. Test team invitations, owner-only member management, denial for an unrelated identity, and revoked-member denial in Team Workspaces. Keep the setup token separate from the public client key and invitation passphrase. Record the deployed kit version with each backup.

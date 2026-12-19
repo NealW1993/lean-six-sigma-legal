@@ -47,14 +47,11 @@ already issued by Cloud Storage.
 Never put a service-account JSON file, private key, or Admin SDK credential in
 the Flutter build. Cloud Functions obtains its service identity from Firebase.
 
-## Before pairing devices
+## Before enabling cloud connections
 
-1. In Settings > Connections, configure and test the Personal Connection.
-2. Initialize the owner with the setup token. The public Web API key alone
-   must never authorize data access.
-3. Create the encrypted invitation only after the connection test succeeds.
-4. Redeem on a second test device, verify that a saved record synchronizes,
-   then revoke that test device and verify that further access is denied.
+1. In Settings > Personal Connection, configure and test personal backup.
+2. Initialize the owner with the setup token. The public Web API key alone must never authorize data access.
+3. For collaboration, create a Team Workspace and test invitations, permissions and member revocation with unrelated team identities.
 
 For an existing deployment, back up Firestore and Storage before upgrading.
 Deploy the function and both rule sets together, then repeat these checks in
