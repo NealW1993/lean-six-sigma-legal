@@ -56,6 +56,20 @@ On December 20 the 16 Firebase emulator security tests, the disposable MySQL
 integration test, and the app's Supabase scripts on PostgreSQL 16 passed
 against this source.
 
+## December 20 Firebase dependency update
+
+The Firebase kit's lockfile now uses patched versions of `fast-xml-parser`,
+`glob`, `minimatch`, `semver` and `websocket-driver`, which had new security
+advisories, along with eight related packages. All of them are indirect
+dependencies; the function's code, its declared dependencies, its API and its
+kit revision are unchanged, so the app does not ask owners to update. To use
+the patched packages in a running function, redeploy it with the
+[update steps](provider_servers/firebase/README.md#update-a-deployed-server).
+
+On December 20 a clean `npm ci`, `npm run check`, `npm run build` and
+`npm audit` reported no known vulnerabilities, and the 16 emulator security
+tests passed.
+
 ## December 19 invitation fix
 
 The Firebase and MySQL kits now check an invitation's issuer again when it is
