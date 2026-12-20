@@ -56,4 +56,4 @@ reviewed migration procedure is not published yet; do not set
 
 ## Cloud connection checklist
 
-Save and test Personal Connection for cloud backups. Test team invitations, owner-only member management, denial for an unrelated identity, and revoked-member denial in Team Workspaces. Keep the setup token separate from the public client key and invitation passphrase. Record the deployed kit version with each backup.
+Save and test Personal Connection for cloud backups. Test team invitations, owner-only member management, denial for an unrelated identity, and revoked-member denial in Team Workspaces. The current gateway invalidates unused invitations when their issuer loses invitation permission or workspace membership and checks the issuer again on redemption. Rebuild and deploy the current gateway to apply this fix. Keep the setup token separate from the public client key and invitation passphrase. Record the deployed kit version with each backup.

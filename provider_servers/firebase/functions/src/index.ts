@@ -4,7 +4,7 @@ import {FieldValue, Firestore, getFirestore, Timestamp} from "firebase-admin/fir
 import {getStorage} from "firebase-admin/storage";
 import {defineSecret} from "firebase-functions/params";
 import {onRequest} from "firebase-functions/v2/https";
-import {timingSafeEqual} from "node:crypto";
+import {randomUUID, timingSafeEqual} from "node:crypto";
 import {Actor, TeamRecord, AuthorizationError, applyChanges, projectRecords, authorizeFile} from "../../../shared/item_authorization";
 
 initializeApp();
@@ -378,13 +378,23 @@ async function execute(db: Firestore, operation: string, data: Json, uid: string
     }
     case "create_workspace_invite": {
       const workspaceId = required(data, "workspace_id", 100);
-      const member = await workspaceMember(db, uid, workspaceId);
-      if (member.role !== "owner" && member.can_invite !== true) throw new ApiError(403, "invite_forbidden", "Invitation permission required.");
       const hash = required(data, "invite_hash", 64);
       if (!/^[0-9a-f]{64}$/i.test(hash)) throw new ApiError(400, "invalid_hash", "Invalid invitation hash.");
-      await db.collection("workspace_invites").doc(hash).set({workspace_id: workspaceId, created_by: uid,
-        delegated_principal: data.share_identity === true ? (member.principal_id || uid) : null,
-        expires_at: Timestamp.fromDate(new Date(required(data, "expires_at", 80))), consumed_at: null, created_at: now});
+      await db.runTransaction(async (tx) => {
+        const issuer = await tx.get(db.collection("workspaces").doc(workspaceId).collection("members").doc(uid));
+        if (!issuer.exists || issuer.get("active") === false) {
+          throw new ApiError(403, "not_a_workspace_member", "Workspace membership required.");
+        }
+        if (issuer.get("role") !== "owner" && issuer.get("can_invite") !== true) {
+          throw new ApiError(403, "invite_forbidden", "Invitation permission required.");
+        }
+        const inviteRef = db.collection("workspace_invites").doc(hash);
+        if ((await tx.get(inviteRef)).exists) throw new ApiError(409, "invite_invalid", "An invitation with this token already exists.");
+        tx.create(inviteRef, {workspace_id: workspaceId, created_by: uid,
+          invite_epoch: issuer.get("invite_epoch") || "",
+          delegated_principal: data.share_identity === true ? (issuer.get("principal_id") || uid) : null,
+          expires_at: Timestamp.fromDate(new Date(required(data, "expires_at", 80))), consumed_at: null, created_at: now});
+      });
       return {created: true};
     }
     case "redeem_workspace_invite": {
@@ -395,11 +405,17 @@ async function execute(db: Firestore, operation: string, data: Json, uid: string
         const inviteRef = db.collection("workspace_invites").doc(hash);
         const invite = await tx.get(inviteRef);
         if (!invite.exists || invite.get("workspace_id") !== workspaceId || invite.get("consumed_at") || invite.get("expires_at").toMillis() <= Date.now()) throw new ApiError(409, "invite_invalid", "The invitation is invalid, expired, or already used.");
+        const issuer = await tx.get(db.collection("workspaces").doc(workspaceId).collection("members").doc(invite.get("created_by")));
+        if (!issuer.exists || issuer.get("active") === false ||
+            (issuer.get("role") !== "owner" && issuer.get("can_invite") !== true) ||
+            (issuer.get("invite_epoch") || "") !== (invite.get("invite_epoch") || "")) {
+          throw new ApiError(409, "invite_invalid", "The invitation is no longer authorized.");
+        }
         const memberRef = db.collection("workspaces").doc(workspaceId).collection("members").doc(uid);
         const previous = await tx.get(memberRef);
         if (!previous.exists || previous.get("active") === false) tx.set(memberRef, {user_id: uid, role: "member",
           principal_id: invite.get("delegated_principal") || uid,
-          can_invite: false, display_name: "Member", active: true, joined_at: now});
+          can_invite: false, invite_epoch: randomUUID(), display_name: "Member", active: true, joined_at: now});
         tx.update(inviteRef, {consumed_at: now, consumed_by: uid});
       });
       return {role: "member", can_invite: false};
@@ -417,9 +433,12 @@ async function execute(db: Firestore, operation: string, data: Json, uid: string
       if (member.role !== "owner") throw new ApiError(403, "owner_required", "Only the owner can change permissions.");
       const target = required(data, "member_user_id", 200);
       const targetRef = db.collection("workspaces").doc(workspaceId).collection("members").doc(target);
-      const targetRow = await targetRef.get();
-      if (!targetRow.exists || targetRow.get("role") === "owner") throw new ApiError(400, "invalid_member", "Select an active non-owner member.");
-      await targetRef.update({can_invite: data.can_invite === true});
+      await db.runTransaction(async (tx) => {
+        const targetRow = await tx.get(targetRef);
+        if (!targetRow.exists || targetRow.get("active") === false || targetRow.get("role") === "owner") throw new ApiError(400, "invalid_member", "Select an active non-owner member.");
+        const allowed = data.can_invite === true;
+        tx.update(targetRef, {can_invite: allowed, ...(!allowed ? {invite_epoch: randomUUID()} : {})});
+      });
       return {updated: true};
     }
     case "cancel_workspace_invite": {
@@ -442,12 +461,12 @@ async function execute(db: Firestore, operation: string, data: Json, uid: string
       const target = required(data, "member_user_id", 200);
       if (target === uid) throw new ApiError(400, "owner_self_removal", "The workspace owner cannot remove themselves.");
       const targetRef = db.collection("workspaces").doc(workspaceId).collection("members").doc(target);
-      const targetRow = await targetRef.get();
-      if (targetRow.exists && targetRow.get("role") !== "member") throw new ApiError(400, "invalid_member", "Only members can be removed from a workspace.");
-      // Idempotent once authorised: removing someone already gone is the state
-      // the caller asked for. Refusing would strand a revoke whose first reply
-      // was lost, and the paired device could never be withdrawn.
-      if (targetRow.exists && targetRow.get("active") !== false) await targetRef.update({active: false, revoked_at: now});
+      await db.runTransaction(async (tx) => {
+        const targetRow = await tx.get(targetRef);
+        if (targetRow.exists && targetRow.get("role") !== "member") throw new ApiError(400, "invalid_member", "Only members can be removed from a workspace.");
+        // Repeated revocation is safe, and previously issued tokens are invalid.
+        if (targetRow.exists && targetRow.get("active") !== false) tx.update(targetRef, {active: false, can_invite: false, invite_epoch: randomUUID(), revoked_at: now});
+      });
       return {removed: true};
     }
     case "push_shared_snapshot": {

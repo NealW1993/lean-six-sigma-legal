@@ -843,34 +843,44 @@ async function execute(
     }
     case "create_workspace_invite": {
       const workspaceId = value(data, "workspace_id", 100);
-      const member = await workspaceMember(pool, userId, workspaceId);
-      if (member.role !== "owner" && !bool(member.can_invite)) {
-        throw new ApiError(
-          403,
-          "invite_forbidden",
-          "Invitation permission required.",
-        );
-      }
       const hash = value(data, "invite_hash", 64);
       if (!/^[0-9a-f]{64}$/i.test(hash)) {
         throw new ApiError(400, "invalid_hash", "Invalid invitation hash.");
       }
-      await pool.execute(
-        "INSERT INTO workspace_invites (invite_hash, workspace_id, created_by, expires_at, delegated_principal) VALUES (?, ?, ?, ?, ?)",
-        [
-          hash,
+      await transaction(async (db) => {
+        await one(db, "SELECT id FROM workspaces WHERE id = ? FOR UPDATE", [
           workspaceId,
-          userId,
-          new Date(value(data, "expires_at", 80)),
-          data.share_identity === true ? (member.principal_id || userId) : null,
-        ],
-      );
+        ]);
+        const member = await workspaceMember(db, userId, workspaceId);
+        if (member.role !== "owner" && !bool(member.can_invite)) {
+          throw new ApiError(
+            403,
+            "invite_forbidden",
+            "Invitation permission required.",
+          );
+        }
+        await db.execute(
+          "INSERT INTO workspace_invites (invite_hash, workspace_id, created_by, expires_at, delegated_principal) VALUES (?, ?, ?, ?, ?)",
+          [
+            hash,
+            workspaceId,
+            userId,
+            new Date(value(data, "expires_at", 80)),
+            data.share_identity === true
+              ? (member.principal_id || userId)
+              : null,
+          ],
+        );
+      });
       return { created: true };
     }
     case "redeem_workspace_invite": {
       const workspaceId = value(data, "workspace_id", 100);
       const hash = value(data, "invite_hash", 64);
       await transaction(async (db) => {
+        await one(db, "SELECT id FROM workspaces WHERE id = ? FOR UPDATE", [
+          workspaceId,
+        ]);
         const invite = await one(
           db,
           "SELECT * FROM workspace_invites WHERE invite_hash = ? FOR UPDATE",
@@ -885,6 +895,18 @@ async function execute(
             409,
             "invite_invalid",
             "The invitation is invalid, expired, or already used.",
+          );
+        }
+        const issuer = await one(
+          db,
+          "SELECT role, can_invite FROM workspace_members WHERE workspace_id = ? AND user_id = ? AND active = TRUE",
+          [workspaceId, invite.created_by],
+        );
+        if (!issuer || (issuer.role !== "owner" && !bool(issuer.can_invite))) {
+          throw new ApiError(
+            409,
+            "invite_invalid",
+            "The invitation is no longer authorized.",
           );
         }
         await db.execute(
@@ -915,24 +937,33 @@ async function execute(
     }
     case "set_member_invite_permission": {
       const workspaceId = value(data, "workspace_id", 100);
-      if ((await workspaceMember(pool, userId, workspaceId)).role !== "owner") {
-        throw new ApiError(
-          403,
-          "owner_required",
-          "Only the owner can change permissions.",
-        );
-      }
-      const [result] = await pool.execute(
-        "UPDATE workspace_members SET can_invite = ? WHERE workspace_id = ? AND user_id = ? AND active = TRUE AND role = 'member'",
-        [
-          data.can_invite === true,
+      const target = value(data, "member_user_id", 100);
+      const allowed = data.can_invite === true;
+      await transaction(async (db) => {
+        await one(db, "SELECT id FROM workspaces WHERE id = ? FOR UPDATE", [
           workspaceId,
-          value(data, "member_user_id", 100),
-        ],
-      );
-      if ((result as { affectedRows: number }).affectedRows !== 1) {
-        throw new ApiError(404, "member_not_found", "Member not found.");
-      }
+        ]);
+        if ((await workspaceMember(db, userId, workspaceId)).role !== "owner") {
+          throw new ApiError(
+            403,
+            "owner_required",
+            "Only the owner can change permissions.",
+          );
+        }
+        const [result] = await db.execute(
+          "UPDATE workspace_members SET can_invite = ? WHERE workspace_id = ? AND user_id = ? AND active = TRUE AND role = 'member'",
+          [allowed, workspaceId, target],
+        );
+        if ((result as { affectedRows: number }).affectedRows !== 1) {
+          throw new ApiError(404, "member_not_found", "Member not found.");
+        }
+        if (!allowed) {
+          await db.execute(
+            "DELETE FROM workspace_invites WHERE workspace_id = ? AND created_by = ? AND consumed_at IS NULL",
+            [workspaceId, target],
+          );
+        }
+      });
       return { updated: true };
     }
     case "cancel_workspace_invite": {
@@ -955,13 +986,6 @@ async function execute(
     }
     case "remove_workspace_member": {
       const workspaceId = value(data, "workspace_id", 100);
-      if ((await workspaceMember(pool, userId, workspaceId)).role !== "owner") {
-        throw new ApiError(
-          403,
-          "owner_required",
-          "Only the owner can remove members.",
-        );
-      }
       const target = value(data, "member_user_id", 100);
       if (target === userId) {
         throw new ApiError(
@@ -970,25 +994,39 @@ async function execute(
           "The workspace owner cannot remove themselves.",
         );
       }
-      const existing = await one(
-        pool,
-        "SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?",
-        [workspaceId, target],
-      );
-      if (existing && existing.role !== "member") {
-        throw new ApiError(
-          400,
-          "invalid_member",
-          "Only members can be removed from a workspace.",
+      await transaction(async (db) => {
+        await one(db, "SELECT id FROM workspaces WHERE id = ? FOR UPDATE", [
+          workspaceId,
+        ]);
+        if ((await workspaceMember(db, userId, workspaceId)).role !== "owner") {
+          throw new ApiError(
+            403,
+            "owner_required",
+            "Only the owner can remove members.",
+          );
+        }
+        const existing = await one(
+          db,
+          "SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?",
+          [workspaceId, target],
         );
-      }
-      // Idempotent once authorised: removing someone already gone is the state
-      // the caller asked for. Refusing would strand a revoke whose first reply
-      // was lost, and the paired device could never be withdrawn.
-      await pool.execute(
-        "UPDATE workspace_members SET active = FALSE, revoked_at = UTC_TIMESTAMP(6) WHERE workspace_id = ? AND user_id = ? AND role = 'member'",
-        [workspaceId, target],
-      );
+        if (existing && existing.role !== "member") {
+          throw new ApiError(
+            400,
+            "invalid_member",
+            "Only members can be removed from a workspace.",
+          );
+        }
+        // Idempotent after a lost response; invalidate unused invitations too.
+        await db.execute(
+          "UPDATE workspace_members SET active = FALSE, can_invite = FALSE, revoked_at = UTC_TIMESTAMP(6) WHERE workspace_id = ? AND user_id = ? AND role = 'member'",
+          [workspaceId, target],
+        );
+        await db.execute(
+          "DELETE FROM workspace_invites WHERE workspace_id = ? AND created_by = ? AND consumed_at IS NULL",
+          [workspaceId, target],
+        );
+      });
       return { removed: true };
     }
     case "push_shared_snapshot": {

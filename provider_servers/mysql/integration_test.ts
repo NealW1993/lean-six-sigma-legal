@@ -313,11 +313,39 @@ Deno.test({
       member_user_id: member.user_id,
       can_invite: true,
     }, refreshed);
+    const permittedInvite = await digest(new TextEncoder().encode(
+      `allowed-${crypto.randomUUID()}`,
+    ));
     await api("create_workspace_invite", {
       workspace_id: workspaceId,
-      invite_hash: await digest(
-        new TextEncoder().encode(`allowed-${crypto.randomUUID()}`),
-      ),
+      invite_hash: permittedInvite,
+      expires_at: expiresAt,
+    }, member);
+    await api("set_member_invite_permission", {
+      workspace_id: workspaceId,
+      member_user_id: member.user_id,
+      can_invite: false,
+    }, refreshed);
+    await api("set_member_invite_permission", {
+      workspace_id: workspaceId,
+      member_user_id: member.user_id,
+      can_invite: true,
+    }, refreshed);
+    await api(
+      "redeem_workspace_invite",
+      {
+        workspace_id: workspaceId,
+        invite_hash: permittedInvite,
+      },
+      outsider,
+      409,
+    );
+    const memberInvite = await digest(
+      new TextEncoder().encode(crypto.randomUUID()),
+    );
+    await api("create_workspace_invite", {
+      workspace_id: workspaceId,
+      invite_hash: memberInvite,
       expires_at: expiresAt,
     }, member);
 
@@ -341,6 +369,68 @@ Deno.test({
       409,
     );
 
+    // A member's actual team file is readable only through authorized links.
+    const teamBytes = new TextEncoder().encode("team inspection evidence");
+    const teamDigest = await digest(teamBytes);
+    const teamPath = `shared/${workspaceId}/team-file/evidence.txt`;
+    const teamFile = {
+      scope: "shared",
+      scope_id: workspaceId,
+      id: "team-file",
+      item_id: "team-note",
+      item_type: "note",
+      storage_path: teamPath,
+      file_name: "evidence.txt",
+      size_bytes: teamBytes.length,
+      sha256: teamDigest,
+      mime_type: "text/plain",
+    };
+    await api("push_shared_records", {
+      workspace_id: workspaceId,
+      changes: [{
+        id: "team-file",
+        kind: "syncedAttachments",
+        baseRevision: 0,
+        body: {
+          id: "team-file",
+          itemId: "team-note",
+          itemType: "note",
+          scope: "shared",
+          scopeId: workspaceId,
+          storagePath: teamPath,
+          fileName: "evidence.txt",
+          mimeType: "text/plain",
+          sizeBytes: teamBytes.length,
+          sha256: teamDigest,
+          remoteAvailable: false,
+        },
+      }],
+    }, member);
+    const teamUpload = (await api("attachment_upload_url", teamFile, member))
+      .data as Json;
+    check(
+      (await fetch(String(teamUpload.url), {
+        method: "PUT",
+        headers: teamUpload.headers as HeadersInit,
+        body: teamBytes,
+      })).status === 204,
+      "shared attachment upload failed",
+    );
+    const teamDownload =
+      (await api("attachment_download_url", teamFile, refreshed))
+        .data as Json;
+    const teamContent = await fetch(String(teamDownload.url));
+    check(
+      teamContent.ok &&
+        await digest(new Uint8Array(await teamContent.arrayBuffer())) ===
+          teamDigest,
+      "shared file bytes did not match their manifest",
+    );
+    await api("attachment_download_url", teamFile, outsider, 403);
+    const memberDownload =
+      (await api("attachment_download_url", teamFile, member))
+        .data as Json;
+
     // A removed member loses the team at once. Removing them again is the
     // state already asked for, and the owner cannot remove themselves.
     const removal = {
@@ -348,6 +438,27 @@ Deno.test({
       member_user_id: member.user_id,
     };
     await api("remove_workspace_member", removal, refreshed);
+    await api(
+      "redeem_workspace_invite",
+      {
+        workspace_id: workspaceId,
+        invite_hash: memberInvite,
+      },
+      outsider,
+      409,
+    );
+    check(
+      (await fetch(String(memberDownload.url))).status === 403,
+      "revoked member reused a shared file download link",
+    );
+    check(
+      (await fetch(String(teamUpload.url), {
+        method: "PUT",
+        headers: teamUpload.headers as HeadersInit,
+        body: teamBytes,
+      })).status === 403,
+      "revoked member reused a shared file upload link",
+    );
     await api(
       "pull_shared_records",
       { workspace_id: workspaceId },

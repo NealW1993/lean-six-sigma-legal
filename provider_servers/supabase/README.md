@@ -13,8 +13,8 @@ schema, table names and owner-setup requirements. This folder is a setup guide,
 not a second copy of those scripts.
 
 1. Create a Supabase project and enable **Anonymous Sign-Ins** in Authentication.
-2. In the app, open **Settings > Personal Connection** for your own connected
-   devices, or **Settings > Team Workspaces** for a permission-controlled team.
+2. In the app, open **Settings > Personal Connection** for your optional cloud
+   backup, or **Settings > Team Workspaces** for a permission-controlled team.
    Choose Supabase and open that connection's provider setup / SQL + RLS action.
 3. Copy the **complete initial SQL + RLS** script for that scope. Open SQL
    Editor in the work-data project, not the publisher entitlement project.
@@ -32,9 +32,9 @@ not a second copy of those scripts.
 6. Complete owner setup and **Test connection**. Follow the selected scope's
    instructions for the optional `sbp_...` setup token; it is a separate
    privileged account token, not the project client key. Revoke it after setup.
-7. Only after setup succeeds, enable sync and create an encrypted device key
-   or team invitation. Pair test devices, verify changes in both directions,
-   and verify that unauthorized and revoked identities cannot read or write.
+7. Only after setup succeeds, enable sync. For a team, create an invitation
+   and verify changes between independent members, including a test file.
+   Verify that unauthorized and revoked identities cannot read or write.
 
 Before upgrading an existing project, back up its data and private files and
 review the latest in-app script on a staging project. Do not drop production
@@ -42,7 +42,9 @@ tables or disable their access policies just to make an upgrade pass.
 
 Run the latest script again after each app update, so the team database gets
 server-side fixes. It replaces functions and policies in place and keeps
-existing records. A workspace that still holds team snapshots from an earlier
+existing records. The current script checks an invitation issuer's membership
+and authorization on redemption and withdraws unused invitations when a
+member loses permission to invite or is removed. A workspace that still holds team snapshots from an earlier
 version stops syncing with `TEAM_MIGRATION_REQUIRED` until an administrator
 reviews that data. Follow [Team database upgrade](TEAM_UPGRADE.md). The full
 script includes an administrator-only reviewed import; it does not run it
@@ -50,8 +52,8 @@ automatically. Do not mark the migration complete by hand or delete snapshots.
 
 ## Different from the publisher backend
 
-The app publisher's Supabase project verifies Pro purchases and linked-device
-licenses. RevenueCat webhooks and publisher entitlement functions belong to
+The app publisher's Supabase project can mirror mobile Pro purchase status.
+RevenueCat webhooks and publisher entitlement functions belong to
 that separate service. Users do **not** deploy those functions into their
 Personal Connection or Team Workspace database, and must not receive the
 publisher's secrets. Your work-data database is not the publisher's license

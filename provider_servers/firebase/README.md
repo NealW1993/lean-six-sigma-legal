@@ -54,9 +54,59 @@ the Flutter build. Cloud Functions obtains its service identity from Firebase.
 3. For collaboration, create a Team Workspace and test invitations, permissions and member revocation with unrelated team identities.
 
 For an existing deployment, back up Firestore and Storage before upgrading.
+The current gateway checks the invitation issuer's authorization when an
+invitation is redeemed. Revoking invitation permission or membership invalidates
+that member's previously issued unused invitations.
 Deploy the function and both rule sets together, then repeat these checks in
 staging. `npm run check` checks types; it does not prove deployed authorization.
 A workspace that already holds team snapshots answers `migration_required`
 until an administrator has reviewed that data. A reviewed migration procedure
 is not published yet; do not set `record_protocol` by hand or delete snapshots
 to get past the check.
+
+## Local security regression tests
+
+With Node.js 22, Java 21 or newer, and Firebase CLI 15.34.1 installed, build
+the function from `functions` using `npm ci` and `npm run build`. Then from
+this kit directory run, replacing the CLI path with your installed package's
+`lib/bin/firebase.js` path:
+
+```powershell
+node run_security_tests.cjs --cli-path "C:\path\to\firebase-tools\lib\bin\firebase.js"
+```
+
+The launcher passes only required runtime environment variables to the CLI,
+uses a temporary configuration directory, and fixes the target to a local
+`demo-` project. Do not bypass it in a shell containing credentials: Firebase
+debug logging can otherwise record inherited environment variables. In
+particular, never pass `DEBUG`, app passwords, API keys or service-account
+credentials into the CLI test process.
+
+The test refuses non-demo projects, non-loopback emulator hosts and service
+account credential files. It uses synthetic identities and the actual HTTPS
+handler against Auth and Firestore emulators, including the deployed deny-all
+Firestore rules. No login or cloud project is needed. Keep the `demo-` prefix;
+do not substitute your live project ID. Ports 19899, 19880, 19800 and 19801
+must be available. The CLI shuts the emulators down on completion.
+
+Coverage includes all seven restricted item families, read-only membership,
+forged permissions/ownership, stale revisions, direct Firestore access denial,
+legacy snapshot quarantine, private-file URL denial, one-time invitations,
+paired principals, member revocation and disabled Auth users. These tests do
+not validate production token signing, Cloud Functions IAM, Storage byte
+transfer, previously issued signed URLs, or a signed mobile client.
+Those still need staging/deployed verification.
+
+## Dependency security maintenance
+
+The lockfile includes the November 6, 2026 request-parser security updates.
+The scoped `google-gax > rimraf` override pins `rimraf` 6.1.4 to remove its
+older vulnerable glob/minimatch dependencies. Rimraf 6 requires Node 20 or
+newer, compatible with this provider's Node 22 runtime; its named-export API
+is retained. No Google API client major version is overridden. Revisit this
+pin when the upstream Google client updates its cleanup dependency.
+
+After dependency changes, use a clean `npm ci`, run `npm run check`,
+`npm run build`, `npm audit --audit-level=moderate`, and the emulator tests
+above before deploying. An audit with no known advisories is not proof that
+the gateway or its hosted configuration has no vulnerabilities.

@@ -34,6 +34,21 @@ exported or backed up.
 
 The mobile app retains private cloud backups and Team Workspaces. Database administrators should review historical personal-vault memberships and invitations from earlier releases.
 
+## December 19 invitation fix
+
+The Firebase and MySQL kits now check an invitation's issuer again when it is
+redeemed, and withdraw a member's unused invitations when that member is
+removed or loses permission to invite. Earlier kits still accepted those
+invitations, so a removed member who had invite permission could rejoin with an
+invitation created beforehand. Rebuild and redeploy the
+[Firebase function](provider_servers/firebase/README.md) or
+[MySQL gateway](provider_servers/mysql/README.md) to apply the fix; the API and
+database schema are unchanged. The app's current Supabase SQL + RLS script
+includes the same checks; run it again after updating the app.
+
+On December 19 the 15 Firebase Auth/Firestore emulator security tests and the
+disposable MySQL integration test passed against this source.
+
 ## Changes since September 23
 
 - Server-side item permissions for team workspaces on Supabase, Firebase and
