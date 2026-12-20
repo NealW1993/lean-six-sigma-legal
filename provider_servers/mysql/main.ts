@@ -24,6 +24,11 @@ const fileRoot = env("FILE_STORAGE_PATH", "./data/files").replace(/[\\/]$/, "");
 const jwtSecret = new TextEncoder().encode(jwtSecretText);
 const protocol = "lean-six-sigma-sync";
 const version = 1;
+// The kit revision this gateway runs, reported by capabilities. The app
+// compares it with the revision it needs and asks the owner to redeploy a
+// server that is behind. Raise it for every change deployed servers must pick
+// up, and add that change to Server updates in provider_protocol/README.md.
+const kitRevision = 1;
 const accessSeconds = 15 * 60;
 const refreshDays = 90;
 const maxSnapshotBytes = 12 * 1024 * 1024;
@@ -1287,6 +1292,7 @@ Deno.serve({ port }, async (request) => {
         data: {
           protocol,
           version,
+          kit_revision: kitRevision,
           personal: true,
           shared: true,
           attachments: true,

@@ -45,6 +45,16 @@ inside the selected kit directory. Example configuration files contain only
 placeholders. Generate your own values; never publish populated `.env`,
 `.firebaserc`, service-account files, signing keys, or database dumps.
 
+## Keep a server up to date
+
+When an app update needs a change on the server, the app tells the server's
+owner the first time it opens and keeps a reminder in Settings until the
+server is updated. A Supabase database can be updated from the app. A Firebase
+or MySQL server is redeployed from the current kit, as its README's
+**Update a deployed server** describes. Servers report the kit revision they
+run; the protocol's [Server updates](../provider_protocol/README.md#server-updates)
+table lists each change.
+
 ## Before enabling cloud connections
 
 1. Deploy the complete schema, authorization layer and private file storage.

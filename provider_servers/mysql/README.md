@@ -33,6 +33,21 @@ a migration plan because it invalidates all device sessions. Rotating the client
 key requires updating every connected app. The setup token may be rotated after
 owners are provisioned.
 
+## Update a deployed server
+
+When an app update needs a newer kit, the app tells the server's owner the
+first time it opens and keeps a reminder in Settings until the server is
+updated. To update:
+
+1. Back up the database and file volume.
+2. Replace this kit's files with the current ones from this repository. Keep
+   your `.env`.
+3. Apply any database change that [Existing installations](#existing-installations)
+   lists for your installation.
+4. Run `docker compose up -d --build sync`.
+5. In the app, select **Check again**. The gateway reports the kit revision it
+   runs, and the reminder clears when it is current.
+
 ## Existing installations
 
 An existing Docker volume does **not** rerun `schema.sql` when the image is

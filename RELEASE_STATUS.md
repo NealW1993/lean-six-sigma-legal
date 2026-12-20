@@ -1,4 +1,4 @@
-# Release status: December 19, 2026
+# Release status: December 20, 2026
 
 This page is not a store release announcement or a security certification.
 
@@ -33,6 +33,28 @@ checklist. Permissions cannot recall copies a member has already downloaded,
 exported or backed up.
 
 The mobile app retains private cloud backups and Team Workspaces. Database administrators should review historical personal-vault memberships and invitations from earlier releases.
+
+## December 20 server update reminders
+
+Servers now report which kit revision they run. The Firebase and MySQL
+gateways return `kit_revision` from `capabilities`, and the app's Supabase
+scripts install a function that returns the script's revision and reads no
+data. From the next app version, when an app update needs a newer kit, the app
+asks the server's owner once to update it. A Supabase database can be updated
+from the app with a one-time account token that the app does not save; the
+[Firebase](provider_servers/firebase/README.md#update-a-deployed-server) and
+[MySQL](provider_servers/mysql/README.md#update-a-deployed-server) READMEs now
+have update steps. The [Server updates](provider_protocol/README.md#server-updates)
+table lists each change; revision 1 is the December 19 invitation fix.
+
+A server deployed from the December 19 kits has that fix but does not report
+its revision. Its owner can select **Check again** and then **Mark as
+updated** in the app, or redeploy the current kit. The API is otherwise
+unchanged.
+
+On December 20 the 16 Firebase emulator security tests, the disposable MySQL
+integration test, and the app's Supabase scripts on PostgreSQL 16 passed
+against this source.
 
 ## December 19 invitation fix
 

@@ -73,6 +73,13 @@ after(async () => {
   for (const app of getApps()) await deleteApp(app);
 });
 
+test('capabilities report the kit revision the app checks before asking for an update', async () => {
+  const capabilities = await api(null, 'capabilities');
+  assert.equal(capabilities.protocol, 'lean-six-sigma-sync');
+  assert.ok(Number.isInteger(capabilities.kit_revision) && capabilities.kit_revision >= 1,
+    `kit_revision: ${JSON.stringify(capabilities.kit_revision)}`);
+});
+
 test('missing, forged and nonmember identities cannot read workspace records', async () => {
   await api(null, 'pull_shared_records', {}, 401, 'missing_identity');
   await api({token: 'forged-token'}, 'pull_shared_records', {}, 401, 'invalid_identity');

@@ -40,9 +40,18 @@ Before upgrading an existing project, back up its data and private files and
 review the latest in-app script on a staging project. Do not drop production
 tables or disable their access policies just to make an upgrade pass.
 
-Run the latest script again after each app update, so the team database gets
-server-side fixes. It replaces functions and policies in place and keeps
-existing records. The current script checks an invitation issuer's membership
+## Update after an app update
+
+When an app update changes a script, the app tells the database's owner the
+first time it opens. **Update now** runs the latest script with a one-time
+`sbp_...` access token that the app does not save; **Run it yourself** copies
+the script for SQL Editor. Settings keeps a reminder until the database runs
+the latest script. Each script installs a small function,
+`six_sigma_team_kit_revision` or `six_sigma_personal_kit_revision`, that only
+returns the script's revision so the app can tell.
+
+The scripts replace functions and policies in place and keep existing
+records. The current script checks an invitation issuer's membership
 and authorization on redemption and withdraws unused invitations when a
 member loses permission to invite or is removed. A workspace that still holds team snapshots from an earlier
 version stops syncing with `TEAM_MIGRATION_REQUIRED` until an administrator

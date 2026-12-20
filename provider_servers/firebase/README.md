@@ -47,6 +47,21 @@ already issued by Cloud Storage.
 Never put a service-account JSON file, private key, or Admin SDK credential in
 the Flutter build. Cloud Functions obtains its service identity from Firebase.
 
+## Update a deployed server
+
+When an app update needs a newer kit, the app tells the server's owner the
+first time it opens and keeps a reminder in Settings until the server is
+updated. To update:
+
+1. Back up Firestore and Storage.
+2. Replace this kit's files with the current ones from this repository. Keep
+   your `.firebaserc`; the secrets stay in Firebase.
+3. From `functions`, run `npm ci` and `npm run check`.
+4. From the `firebase` kit directory, run
+   `firebase deploy --only functions,firestore:rules,storage`.
+5. In the app, select **Check again**. The function reports the kit revision
+   it runs, and the reminder clears when it is current.
+
 ## Before enabling cloud connections
 
 1. In Settings > Personal Connection, configure and test personal backup.

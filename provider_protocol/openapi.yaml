@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Lean Six Sigma Sync Provider
-  version: 1.1.0
+  version: 1.2.0
   description: Provider-neutral synchronization gateway used by Lean Six Sigma Toolbox.
 servers:
   - url: https://sync.example.com
@@ -96,6 +96,24 @@ components:
       properties:
         ok: {const: true}
         data: {}
+    Capabilities:
+      description: The data of a successful capabilities response.
+      type: object
+      required: [protocol, version, personal, shared, attachments, authentication]
+      properties:
+        protocol: {const: lean-six-sigma-sync}
+        version: {const: 1}
+        kit_revision:
+          type: integer
+          minimum: 1
+          description: >-
+            Optional. The newest server change this server has, from the
+            Server updates table in README.md. The app asks the server's owner
+            to update a server that reports a lower revision or none.
+        personal: {type: boolean}
+        shared: {type: boolean}
+        attachments: {type: boolean}
+        authentication: {type: string}
     Failure:
       type: object
       additionalProperties: false

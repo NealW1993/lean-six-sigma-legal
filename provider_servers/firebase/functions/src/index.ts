@@ -13,6 +13,11 @@ const clientKey = defineSecret("SIX_SIGMA_CLIENT_KEY");
 const setupToken = defineSecret("SIX_SIGMA_SETUP_TOKEN");
 const protocol = "lean-six-sigma-sync";
 const version = 1;
+// The kit revision this gateway runs, reported by capabilities. The app
+// compares it with the revision it needs and asks the owner to redeploy a
+// server that is behind. Raise it for every change deployed servers must pick
+// up, and add that change to Server updates in provider_protocol/README.md.
+const kitRevision = 1;
 const maxPayloadBytes = 12 * 1024 * 1024;
 const signedUrlLifetimeMs = 5 * 60 * 1000;
 
@@ -510,7 +515,7 @@ export const sixSigmaApi = onRequest(
       if (body.protocol !== protocol || body.version !== version) throw new ApiError(400, "unsupported_protocol", "Sync Protocol v1 is required.");
       const operation = required(body, "operation", 100);
       if (operation === "capabilities") {
-        res.status(200).json({ok: true, data: {protocol, version, personal: true, shared: true, attachments: true, authentication: "firebase-anonymous"}});
+        res.status(200).json({ok: true, data: {protocol, version, kit_revision: kitRevision, personal: true, shared: true, attachments: true, authentication: "firebase-anonymous"}});
         return;
       }
       const uid = await userId(req.get("Authorization") ?? undefined);

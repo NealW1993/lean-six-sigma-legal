@@ -27,6 +27,12 @@ A conforming provider must:
 11. Let only the owner remove a member, never the owner, and treat removing
     someone already removed as success. Let the owner or a member allowed to
     invite withdraw an invitation nobody has redeemed.
+12. Check an invitation's issuer again when it is redeemed, and withdraw a
+    member's unused invitations when they are removed or lose permission to
+    invite.
+13. Report `kit_revision` in capabilities once the server has the changes in
+    the protocol's [Server updates](../../provider_protocol/README.md#server-updates)
+    table. Without it, the app asks the owner to confirm each update.
 
 Use the MySQL server and `../shared/item_authorization.ts` as executable
 reference behavior even when the underlying

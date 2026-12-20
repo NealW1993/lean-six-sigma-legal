@@ -72,6 +72,14 @@ Deno.test({
     const health = await fetch(`${baseUrl}/health`);
     check(health.ok, "gateway health check failed");
     await api("capabilities", {}, undefined, 401, "wrong-client-key");
+    const capabilities = (await api("capabilities")).data as Json;
+    check(
+      Number.isInteger(capabilities.kit_revision) &&
+        Number(capabilities.kit_revision) >= 1,
+      `capabilities must report a kit revision, got ${
+        JSON.stringify(capabilities.kit_revision)
+      }`,
+    );
 
     const owner = await anonymous();
     const member = await anonymous();

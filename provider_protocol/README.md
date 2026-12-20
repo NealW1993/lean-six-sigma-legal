@@ -34,6 +34,9 @@ Success and failure envelopes are stable:
 - Authorize every shared operation against active workspace membership.
 - Allow only owners to repair ownership or change member permissions.
 - Allow invitation creation only to owners or members with `can_invite`.
+- Check the issuer's membership and `can_invite` again when an invitation is
+  redeemed, and withdraw a member's unused invitations when they are removed
+  or lose `can_invite`.
 - Bind each write to the authenticated identity -- for a team record, the
   person that identity acts for -- ignoring any user id a client sends.
 - Return file URLs that expire in 15 minutes or less and are scoped to one
@@ -73,6 +76,24 @@ owner only, never removes the owner, and succeeds again for someone already
 removed, so a retried revoke completes. `cancel_workspace_invite`
 (`{"workspace_id","invite_hash"}`) is for the owner or a member with
 `can_invite`, and withdraws only an invitation nobody has redeemed.
+
+## Server updates
+
+`capabilities` answers before authentication, for example:
+
+```json
+{"ok":true,"data":{"protocol":"lean-six-sigma-sync","version":1,"kit_revision":1,"personal":true,"shared":true,"attachments":true,"authentication":"rotating-device-jwt"}}
+```
+
+`kit_revision` is optional. It is the newest server change below that the
+server has; report a revision only when the server has every change up to it.
+When a server reports a lower revision, or none, the app asks the server's
+owner once per change to update it, and Settings keeps a reminder until the
+server reports the revision or the owner marks it as updated.
+
+| Revision | Date | Change |
+| --- | --- | --- |
+| 1 | December 19, 2026 | Check an invitation's issuer again on redemption, and withdraw a member's unused invitations when they are removed or lose `can_invite`. |
 
 The machine-readable operation and schema contract is in `openapi.yaml`.
 Reference implementations live in `provider_servers/firebase` and
