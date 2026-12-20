@@ -1,15 +1,15 @@
 :root {
   color-scheme: light dark;
-  --page: #f5f7f7;
+  --page: #f6f7f4;
   --surface: #ffffff;
-  --surface-soft: #eaf0ed;
-  --text: #202a2d;
-  --muted: #4e6065;
-  --border: #cbd5d3;
-  --primary: #21634e;
+  --surface-soft: #e9ede9;
+  --text: #232b2b;
+  --muted: #4c5c58;
+  --border: #cdd7d1;
+  --primary: #226159;
   --on-primary: #ffffff;
-  --primary-soft: #dfede6;
-  --accent: #285e96;
+  --primary-soft: #ddede6;
+  --accent: #2c6374;
   font-family: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   letter-spacing: 0;
 }
@@ -80,9 +80,9 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20
 footer p { margin: 0; }
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #121619; --surface: #1b2226; --surface-soft: #222e2a;
-    --text: #e9eeee; --muted: #b1bfbd; --border: #3c4c49;
-    --primary: #7ad5ac; --on-primary: #09291d; --primary-soft: #203c30; --accent: #9ac9f0;
+    --page: #111615; --surface: #191e1d; --surface-soft: #252d2b;
+    --text: #e7ece9; --muted: #b1bfba; --border: #3d4b45;
+    --primary: #87cbbe; --on-primary: #132c27; --primary-soft: #21443b; --accent: #9bc9d6;
   }
 }
 @media (max-width: 900px) {
@@ -103,7 +103,7 @@ footer p { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print {
-  :root { color-scheme: light; --page: white; --surface: white; --text: black; --muted: #333; --primary: #174936; --accent: #333; }
+  :root { color-scheme: light; --page: white; --surface: white; --text: black; --muted: #333; --primary: #226159; --accent: #333; }
   .site-header, .button, .section-nav, footer { display: none; }
   .legal-layout { display: block; width: 100%; padding: 0; }
   .legal-summary { margin-bottom: 24px; }
