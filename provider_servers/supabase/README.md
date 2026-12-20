@@ -12,7 +12,7 @@ connection scope. A generic SQL snapshot here could drift from the app's
 schema, table names and owner-setup requirements. This folder is a setup guide,
 not a second copy of those scripts.
 
-1. Create a Supabase project and enable **Anonymous Sign-Ins** in Authentication.
+1. Create a Supabase project. Use the one-time `sbp_` setup token in the app to configure device authentication automatically. For manual setup, enable **Allow anonymous sign-ins** in project Authentication. The app obtains an authenticated installation identity without an app account, email, or password.
 2. In the app, open **Settings > Personal Connection** for your optional cloud
    backup, or **Settings > Team Workspaces** for a permission-controlled team.
    Choose Supabase and open that connection's provider setup / SQL + RLS action.
