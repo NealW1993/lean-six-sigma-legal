@@ -17,8 +17,9 @@ vault/workspace membership, and provides short-lived attachment links.
 4. Add request-size limits (at least 13 MB for snapshots and 100 MB for files),
    rate limiting, access logs that redact `Authorization`, and automated DB/file
    backups.
-5. In the app choose **MySQL server**, paste `https://your-host/api`,
-   `SIX_SIGMA_CLIENT_KEY`, and the setup token for first owner initialization.
+5. In the app choose **MySQL server**. Paste `https://your-host/api` as the
+   **Server URL** and `SIX_SIGMA_CLIENT_KEY` as the **Client key**. To create a
+   team, also enter `SIX_SIGMA_SETUP_TOKEN` as the **Setup secret**.
 6. Run `deno task check` and the repository provider tests before deployment.
 
 For a live staging security test, set `QC_BASE_URL`, `QC_CLIENT_KEY`, and
@@ -71,4 +72,4 @@ reviewed migration procedure is not published yet; do not set
 
 ## Cloud connection checklist
 
-Save and test Personal Connection for cloud backups. Test team invitations, owner-only member management, denial for an unrelated identity, and revoked-member denial in Team Workspaces. The current gateway invalidates unused invitations when their issuer loses invitation permission or workspace membership and checks the issuer again on redemption. Rebuild and deploy the current gateway to apply this fix. Keep the setup token separate from the public client key and invitation passphrase. Record the deployed kit version with each backup.
+Connect and test Personal Connection for cloud backups. Test team invitations, owner-only member management, denial for an unrelated identity, and revoked-member denial in Team Workspaces. The current gateway invalidates unused invitations when their issuer loses invitation permission or workspace membership and checks the issuer again on redemption. Rebuild and deploy the current gateway to apply this fix. Keep the setup token separate from the public client key and invitation passphrase. Record the deployed kit version with each backup.

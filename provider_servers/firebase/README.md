@@ -32,8 +32,9 @@ firebase deploy --only functions,firestore:rules,storage
 ```
 
 7. In the app choose **Firebase**. Paste the deployed `sixSigmaApi` URL as the
-   endpoint, the Firebase Web API key from Project settings > General as the
-   API key, and `SIX_SIGMA_SETUP_TOKEN` only during owner initialization.
+   **Function URL** and the Firebase Web API key from Project settings > General
+   as the **Web API key**. To create a team, also enter `SIX_SIGMA_SETUP_TOKEN`
+   as the **Setup secret**.
 
 Set `SIX_SIGMA_CLIENT_KEY` to the same Firebase Web API key entered in the app.
 That key identifies the client but is not authorization; the verified Firebase
@@ -64,9 +65,9 @@ updated. To update:
 
 ## Before enabling cloud connections
 
-1. In Settings > Personal Connection, configure and test personal backup.
-2. Initialize the owner with the setup token. The public Web API key alone must never authorize data access.
-3. For collaboration, create a Team Workspace and test invitations, permissions and member revocation with unrelated team identities.
+1. In Settings > Personal Connection, connect and test personal backup.
+2. For collaboration, create a Team Workspace. Its owner enters the setup token, which the app calls the setup secret. The public Web API key alone must never authorize data access.
+3. Test invitations, permissions and member removal with unrelated team identities.
 
 For an existing deployment, back up Firestore and Storage before upgrading.
 The current gateway checks the invitation issuer's authorization when an

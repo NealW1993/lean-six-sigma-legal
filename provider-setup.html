@@ -27,10 +27,11 @@
       <aside class="legal-summary" aria-label="Page summary">
         <p class="eyebrow">DATABASE SETUP</p>
         <h1>Choose your sync provider</h1>
-        <p class="effective">Updated October 21, 2026</p>
+        <p class="effective">Updated December 24, 2026</p>
         <p>
-          Personal and Team Workspaces can use Supabase, Firebase, the
-          bundled MySQL gateway, or another compatible HTTPS service.
+          Your own work and your teams can use Supabase, Firebase, the
+          bundled MySQL gateway, or another compatible HTTPS service. Supabase
+          is the shortest way.
         </p>
         <a class="button" href="https://github.com/NealW1993/lean-six-sigma-legal/tree/main/provider_servers" target="_blank" rel="noopener noreferrer">Open server kits</a>
         <nav class="section-nav" aria-label="Choose a provider">
@@ -38,80 +39,59 @@
           <a href="#firebase">Firebase</a>
           <a href="#mysql">MySQL</a>
           <a href="#custom">Custom HTTPS</a>
+          <a href="#security-status">Running servers</a>
           <a href="#verify">Readiness checklist</a>
         </nav>
       </aside>
 
       <article class="legal-document">
-        <section id="security-status">
-          <h2>Server permissions require a current deployment</h2>
-          <p>
-            The current reference kits store each team item on its own and check every
-            item's read, edit, delete, and access-grant permissions for each member
-            before returning or changing it: Supabase in database functions behind
-            row-level security, Firebase in its Admin Function, and MySQL in its
-            gateway. An App version that still sends whole-workspace snapshots is
-            refused until it is updated.
-          </p>
-          <p>
-            These are source-level protections, not confirmation that your
-            hosted server has been updated or independently security-audited.
-            Deploy the matching script or kit and test it before use. Custom
-            providers must implement the same checks. See the
-            <a href="https://github.com/NealW1993/lean-six-sigma-legal/blob/main/RELEASE_STATUS.md" target="_blank" rel="noopener noreferrer">release and security status</a>
-            for remaining validation and migration work.
-          </p>
-          <p>
-            A workspace that already holds team snapshots from an earlier version
-            stops syncing until an administrator reviews that data. Supabase
-            administrators can follow the
-            <a href="https://github.com/NealW1993/lean-six-sigma-legal/blob/main/provider_servers/supabase/TEAM_UPGRADE.md" target="_blank" rel="noopener noreferrer">reviewed team database upgrade</a>
-            using the latest App's full SQL + RLS script. Firebase and MySQL legacy
-            snapshot recovery still require a separately reviewed procedure.
-            Do not mark a workspace migrated by hand or delete its snapshots to
-            bypass the check. Test with
-            two unrelated member identities before trusting a deployment with
-            restricted records.
-          </p>
-          <p>
-            Review legacy personal-vault memberships and team invitations with the database administrator.</p>
-        </section>
         <section id="architecture">
           <h2><span>01</span> What goes in the app</h2>
           <p>
-            The app accepts an HTTPS endpoint, a mobile-safe public client key,
-            and, only when needed, a temporary setup token. Database passwords,
-            Firebase service accounts, JWT signing secrets, MySQL root
-            credentials, and provider admin keys must stay on the server. Each
-            device receives its own identity and rotating refresh token.
+            Open Settings in the app. <strong>Personal Connection</strong> keeps
+            a second copy of your own work in a database of yours.
+            <strong>Team Workspaces</strong> shares work with others. Both lead
+            through the same numbered steps: choose the database, paste its
+            address and its public key, and connect.
+          </p>
+          <ul>
+            <li>In a team, only the owner sets up a database. Everybody else joins with an invitation and the passphrase of the team.</li>
+            <li>The copy of your own work opens only in the app on the device that made it. For a new phone, export a full backup in Settings &gt; Backup &amp; storage.</li>
+          </ul>
+          <p>
             Never enter server administrator secrets in client connection fields.
+            Database passwords, Firebase service accounts, JWT signing secrets,
+            MySQL root credentials, and provider admin keys
+            must stay on the server. Each device receives its own identity and
+            rotating refresh token.
           </p>
           <p>
-            Use a separate user-controlled database for work data. Publisher purchase records are private.</p>
+            Use a separate user-controlled database for work data. Publisher
+            purchase records are private.
+          </p>
         </section>
 
         <section id="supabase">
           <h2><span>02</span> Supabase</h2>
           <ol>
-            <li>Create a Supabase project for your work data. For automatic configuration, enter the one-time <code>sbp_</code> setup token in the app. For manual configuration, open Authentication &gt; Sign In / Providers and enable Allow anonymous sign-ins. The app obtains a private device identity automatically without an app account, email, or password. Database policies use that identity to restrict access to your own backup vault and authorized team workspaces.</li>
-            <li>In Settings, open Personal Connection or Team Workspaces. For automatic setup, enter the setup token along with the connection values. For manual setup or repairs, expand provider setup and copy the complete initial SQL + RLS script.</li>
-            <li>When configuring manually, open SQL Editor in that same work-data project, paste the complete app-supplied Supabase SQL + RLS script, and run it. Confirm there are no SQL errors. The publisher entitlement project and the MySQL server kit serve different purposes.</li>
-            <li>Open Storage &gt; Files &gt; Buckets. Use the exact bucket name specified by the app's script. In the bucket's settings, keep <strong>Public bucket off</strong>. The name "Private Bucket" alone does not make a bucket private. The script supplies access policies; do not replace them with an allow-everyone policy or create a second bucket with an arbitrary name.</li>
-            <li>Copy the Project URL and append the table path shown in the app.</li>
-            <li>Copy an <code>sb_publishable_</code> key or legacy anon key. Never use <code>sb_secret_</code> or <code>service_role</code>.</li>
-            <li>Save and run Test connection before turning on synchronization.</li>
+            <li>Create a Supabase project for your work data. A free plan is enough to start.</li>
+            <li>Open the project and select <strong>Connect</strong> at the top. That window has the <strong>Project URL</strong> and the <strong>publishable key</strong>, which starts with <code>sb_publishable_</code>. Paste both into the app; it adds the table path by itself. A legacy anon key works too. Never use <code>sb_secret_</code> or <code>service_role</code>.</li>
+            <li><a href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noopener noreferrer">Create an access token</a> for this project with <strong>Read and write</strong> for <strong>Database</strong>, <strong>Auth config</strong> and <strong>Project settings</strong>. It starts with <code>sbp_</code>. The app uses it once to allow anonymous sign-ins and to create the tables, their access rules and the private file storage. It does not keep the token, so delete it in Supabase afterwards.</li>
+            <li>Connect. The app signs the device in without an app account, email, or password, and sends the first copy.</li>
           </ol>
-          <p>
-            An optional <code>sbp_</code> Personal Access Token can automate
-            first-time setup. Revoke it after setup. RLS is the data boundary;
-            the publishable key alone does not grant row access.
-          </p>
-          <p>
-            After updating the App, copy its complete SQL + RLS script again and
-            run it so the team database receives server-side fixes. The script
-            replaces functions and policies in place and keeps existing records.
-            Back up the project first and try the script on a staging project.
-          </p>
+          <h3>Or set up the tables yourself</h3>
+          <p>This works for Personal Connection. Do these steps first, then connect with the access token left empty. A team needs the token whenever its owner connects it.</p>
+          <ol>
+            <li>Open Authentication &gt; Sign In / Providers and enable <strong>Allow anonymous sign-ins</strong>. This gives each device an identity of its own. It does not make the database public.</li>
+            <li>In the app, tap <strong>Set up the tables yourself</strong> and copy the complete SQL + RLS script. Paste it into SQL Editor in the same project and run it. Confirm there are no SQL errors. The MySQL server kit's <code>schema.sql</code> is not for Supabase.</li>
+            <li>Open Storage &gt; Files &gt; Buckets and the settings of the bucket that the script created. Keep <strong>Public bucket off</strong>. The name "Private Bucket" alone does not make a bucket private. Do not replace the script's policies with an allow-everyone policy.</li>
+          </ol>
+          <h3>Later</h3>
+          <ul>
+            <li>RLS is the data boundary; the publishable key alone does not grant row access.</li>
+            <li>When an update of the app needs a change in the database, the app says so. It can make the change with a new access token, or you copy its complete SQL + RLS script again and run it. The script replaces functions and policies in place and keeps existing records. Back up the project first and try the script on a staging project.</li>
+            <li>Supabase pauses a free project after about a week without use. Open the project there and select <strong>Resume project</strong>. The app keeps your changes and sends them afterwards.</li>
+          </ul>
           <p><a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener noreferrer">Open Supabase projects</a> &middot; <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener noreferrer">RLS documentation</a> &middot; <a href="https://supabase.com/docs/guides/storage/buckets/fundamentals" target="_blank" rel="noopener noreferrer">Private buckets</a></p>
         </section>
 
@@ -123,10 +103,10 @@
             <li>Download the <a href="https://github.com/NealW1993/lean-six-sigma-legal/tree/main/provider_servers/firebase" target="_blank" rel="noopener noreferrer">Firebase server kit</a>.</li>
             <li>Use Node.js 22 and Firebase CLI. Set <code>SIX_SIGMA_CLIENT_KEY</code> to this project's Firebase Web API key. Generate a separate cryptographically random <code>SIX_SIGMA_SETUP_TOKEN</code> of at least 32 bytes for owner setup. Do not reuse either value as the other.</li>
             <li>From the kit root, deploy the Function, Firestore rules, and Storage rules. Direct client access is denied; only the Admin Function handles data.</li>
-            <li>In the app choose Firebase, paste the deployed <code>sixSigmaApi</code> URL and the Web API key from Project settings &gt; General.</li>
+            <li>In the app choose Firebase, paste the deployed <code>sixSigmaApi</code> URL and the Web API key from Project settings &gt; General. To create a team, also enter the <code>SIX_SIGMA_SETUP_TOKEN</code>, which the app calls the setup secret.</li>
           </ol>
           <p>
-            Test the connection and first-owner setup before enabling personal backup. The Web API key identifies the Firebase project; it is not
+            The Web API key identifies the Firebase project; it is not
             a database administrator credential. Never use a service-account
             JSON file or private key in the app.
           </p>
@@ -154,7 +134,7 @@
             <li>Run <code>docker compose up -d --build</code>. A new database volume automatically runs the complete <code>schema.sql</code>.</li>
             <li>Keep MySQL on the private Docker network. Expose only the gateway through HTTPS.</li>
             <li>Configure request limits, rate limiting, redacted access logs, database backups, file backups, and restore tests.</li>
-            <li>Choose MySQL server in the app and enter <code>https://your-host/api</code>, <code>SIX_SIGMA_CLIENT_KEY</code>, and the setup token for first owner setup.</li>
+            <li>Choose MySQL server in the app and enter <code>https://your-host/api</code> and <code>SIX_SIGMA_CLIENT_KEY</code>. To create a team, also enter the setup token, which the app calls the setup secret.</li>
           </ol>
           <p>
             MySQL does not provide PostgreSQL RLS. The gateway is therefore the
@@ -201,12 +181,45 @@
           </p>
         </section>
 
+        <section id="security-status">
+          <h2>Server permissions require a current deployment</h2>
+          <p>
+            The current reference kits store each team item on its own and check every
+            item's read, edit, delete, and access-grant permissions for each member
+            before returning or changing it: Supabase in database functions behind
+            row-level security, Firebase in its Admin Function, and MySQL in its
+            gateway. An App version that still sends whole-workspace snapshots is
+            refused until it is updated.
+          </p>
+          <p>
+            These are source-level protections, not confirmation that your
+            hosted server has been updated or independently security-audited.
+            Deploy the matching script or kit and test it before use. Custom
+            providers must implement the same checks. See the
+            <a href="https://github.com/NealW1993/lean-six-sigma-legal/blob/main/RELEASE_STATUS.md" target="_blank" rel="noopener noreferrer">release and security status</a>
+            for remaining validation and migration work.
+          </p>
+          <p>
+            A workspace that already holds team snapshots from an earlier version
+            stops syncing until an administrator reviews that data. Supabase
+            administrators can follow the
+            <a href="https://github.com/NealW1993/lean-six-sigma-legal/blob/main/provider_servers/supabase/TEAM_UPGRADE.md" target="_blank" rel="noopener noreferrer">reviewed team database upgrade</a>
+            using the latest App's full SQL + RLS script. Firebase and MySQL legacy
+            snapshot recovery still require a separately reviewed procedure.
+            Do not mark a workspace migrated by hand or delete its snapshots to
+            bypass the check. Test with
+            two unrelated member identities before trusting a deployment with
+            restricted records.
+          </p>
+          <p>
+            Review legacy personal-vault memberships and team invitations with the database administrator.</p>
+        </section>
         <section id="verify">
           <h2><span>06</span> Verify before use</h2>
           <ul>
             <li>Use separate Personal and Team Workspace scopes and test with two unrelated device identities.</li>
-            <li>Complete setup and Test connection before generating an invite. Pair a second device, make one edit, sync, and confirm it arrives on the first.</li>
-            <li>Revoke that test device and confirm new authorized requests fail. Already downloaded files and unexpired signed URLs are not erased by revocation.</li>
+            <li>Connect a team, then invite a second device. Make one edit there, sync, and confirm it arrives on the first.</li>
+            <li>Remove that test member and confirm new authorized requests fail. Already downloaded files and unexpired signed URLs are not erased by revocation.</li>
             <li>Confirm a non-member cannot read or change vault/workspace data. A gateway normally returns HTTP 403; Supabase RLS can return no rows, while an RPC may return a permission error. Verify that no restricted content is returned, not only the status code.</li>
             <li>As a member, confirm you cannot open, change, or delete a team item you were not granted, and that removing a member stops their next sync.</li>
             <li>Confirm copied public keys cannot read data without a valid identity.</li>

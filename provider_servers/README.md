@@ -30,8 +30,9 @@ Personal cloud backup and team membership remain separate provider grants. The c
 
 ## Choose a provider
 
-- [Supabase](supabase/README.md): use the app's complete SQL + RLS script for
-  Personal Connection or Team Workspaces. No separate gateway server is needed.
+- [Supabase](supabase/README.md): the app creates the tables with a one-time
+  access token, or you run its complete SQL + RLS script. No separate gateway
+  server is needed.
 - [Firebase](firebase/README.md): Anonymous Auth plus an HTTPS Cloud Function,
   Firestore and private Cloud Storage. Deploy the function and both rule sets.
 - [MySQL](mysql/README.md): Deno gateway and a private MySQL database, behind
@@ -58,7 +59,7 @@ table lists each change.
 ## Before enabling cloud connections
 
 1. Deploy the complete schema, authorization layer and private file storage.
-2. Configure and test the endpoint and public client key in Personal Connection or Team Workspaces. Use the separate setup token when required.
+2. Connect with the address and the public client key in Personal Connection or Team Workspaces. A team also needs the separate setup token of the server, which the app calls the setup secret, or for Supabase an access token.
 3. Test personal backup and a verified restore of cloud files.
 4. Test team member denial, role restrictions, invitation redemption, refresh-token rotation and member revocation with two unrelated team identities.
 5. Test upgrades and backups in staging. Revocation cannot retrieve files already downloaded or instantly cancel every signed URL.
